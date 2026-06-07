@@ -11,11 +11,26 @@
 - Other files are informed conventions based on engineering practice and source synthesis.
 - Inference: when a source supports a pattern rather than a file name directly, that relationship is noted below.
 
-## Canonical Agent File
+## Canonical Agent Files
+
+- AGENTS.md convention
+  - `AGENTS.md` provides a model-neutral entry point for coding agents such as Codex and can route agents to the repository map, setup TODOs, and tool-specific instruction files.
+  - Source: https://agents.md/
+
+- OpenAI Codex execution plans
+  - OpenAI's Codex planning guidance uses `AGENTS.md` to point agents toward execution-plan rules for complex work.
+  - Source: https://developers.openai.com/cookbook/articles/codex_exec_plans
 
 - Anthropic Claude Code memory docs
   - `CLAUDE.md` files provide persistent instructions for a project, and Claude reads them at the start of every session.
   - Source: https://code.claude.com/docs/en/memory
+
+## Template Setup Unknowns
+
+- Harness engineering
+  - Codebase-specific commands, evaluation fixtures, observability standards, and deployment loops should be made explicit in the repository instead of guessed by agents.
+  - Inference: this informed `TODO.md` as the place to track setup items that cannot be known before a template is copied.
+  - Source: https://openai.com/index/harness-engineering/
 
 ## Repository Surface
 

@@ -32,9 +32,9 @@ If you are not sure, start with `balanced`.
 - `minimal`
   Best for small repos that need the core docs and a simple working structure.
 - `balanced`
-  Best for most small product teams. It adds security, roadmap, risks, and contribution docs on top of the core set.
+  Best for most small product teams. It adds security, roadmap, risks, decisions, contribution workflow, ownership, and GitHub templates on top of the core set.
 - `full`
-  Best for projects that also need deeper docs for design, API, data, operations, deployment, and release work.
+  Best for projects that also need deeper docs for design, API, data, operations, observability, deployment, release work, and runbooks.
 
 ## Scaffold Repos
 
@@ -51,8 +51,9 @@ If you are not sure, start with `balanced`.
 2. Open the scaffold repo for that option.
 3. Use the direct `/generate` link if you want to create a new GitHub repository from the template.
 4. Replace the placeholder text.
-5. Fill in the core docs first.
-6. Keep the docs updated as the project changes.
+5. Work through `TODO.md` for setup items that cannot be known before the template is copied.
+6. Fill in the core docs first.
+7. Keep the docs updated as the project changes.
 
 ## How the Scaffolds Work
 
@@ -61,27 +62,35 @@ Each starter harness lives in its own repository and gives you a starting set of
 In every scaffold:
 
 - `README.md` is the main file for humans
-- `CLAUDE.md` is the main file for Claude Code
+- `AGENTS.md` is the model-neutral entry point for coding agents
+- `CLAUDE.md` is the Claude Code-specific instruction file
+- `TODO.md` tracks setup items that must be resolved after copying the template
 - `docs/INDEX.md` is the file map for the docs
+
+The scaffolds intentionally do not invent project-specific commands, CI checks, evaluation fixtures, observability standards, or deployment procedures. Those depend on the copied codebase. `TODO.md` exists so users and agents can replace those unknowns with real project facts instead of treating placeholders as guidance.
 
 ## Human Workflow After Setup
 
 1. Open the scaffold `README.md`.
-2. Fill in the project name, setup, and commands.
-3. Read `docs/INDEX.md` to see what each doc is for.
-4. Update the core docs first.
-5. Keep the docs aligned with the real repository structure.
+2. Work through `TODO.md`.
+3. Fill in the project name, setup, and commands.
+4. Read `docs/INDEX.md` to see what each doc is for.
+5. Update the core docs first.
+6. Keep the docs aligned with the real repository structure.
 
 ## LLM Workflow After Setup
 
 For another LLM working in the copied repository:
 
-1. Read `CLAUDE.md` first.
-2. Read `docs/INDEX.md` second.
-3. Use `docs/INDEX.md` as the file map.
-4. Read the task-specific docs after that.
-5. Do not create a second file index somewhere else.
-6. Update `docs/INDEX.md` and the affected docs when structure or behavior changes.
+1. Read `AGENTS.md` first.
+2. Read `README.md` second for the project overview.
+3. Read `docs/INDEX.md` third.
+4. Read `TODO.md` before substantial work.
+5. Read `CLAUDE.md` after that if the agent is Claude Code.
+6. Use `docs/INDEX.md` as the file map.
+7. Read the task-specific docs after that.
+8. Do not create a second file index somewhere else.
+9. Update `docs/INDEX.md` and the affected docs when structure or behavior changes.
 
 ## Placeholder Tokens
 
@@ -94,9 +103,10 @@ The scaffold files keep a small set of placeholders:
 - `{{PRIMARY_LANGUAGE}}`
 - `{{DEFAULT_BRANCH}}`
 - `{{CURRENT_DATE}}`
-- `{{CURRENT_YEAR}}`
 
 These placeholders are expected in the scaffold files and should be replaced after starting from a scaffold repository.
+
+The scaffolds also include non-token setup markers such as `TODO`, `@org/team`, and replacement security contacts where the correct value depends on the copied project. Track and resolve those items through `TODO.md`.
 
 ## References
 
