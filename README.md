@@ -83,4 +83,5 @@ Templates use at most **6** placeholder tokens (`5` in `minimal`, `6` in `balanc
 ## Maintainers & References
 
 - `templates/{minimal,balanced,full}/` in this repository is the single source of truth for all three template repositories (see [AGENTS.md](AGENTS.md)). Run `python3 scripts/build.py` and `python3 scripts/validate.py --require-tools` before syncing via `sh scripts/sync.sh`.
+- To run a full periodic SOTA research, QA swarm, and 4-PR refresh cycle, use the maintainer skill in [.agents/skills/sota-harness-refresh/SKILL.md](.agents/skills/sota-harness-refresh/SKILL.md).
 - Curated primary sources and empirical rationale live in **[REFERENCES.md](REFERENCES.md)**.

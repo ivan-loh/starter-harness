@@ -20,4 +20,5 @@
 
 - `templates/{minimal,balanced,full}/` — additive template layers
 - `scripts/{build.py,validate.py,sync.sh}` — build, validation, and sibling sync pipeline
+- `.agents/skills/sota-harness-refresh/SKILL.md` — repeatable multi-subagent SOTA refresh & 4-PR maintenance skill
 - `README.md`, `RETROFIT.md`, `UPGRADING.md`, `REFERENCES.md` — hub user docs and empirical citations
