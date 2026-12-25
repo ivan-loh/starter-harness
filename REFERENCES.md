@@ -1,96 +1,88 @@
 # References
 
-> Purpose: Capture the research sources and rationale that informed this starter harness template.
-> When to update: When the scaffold structure changes for reasons grounded in new guidance or better source material.
-> Owner: Template maintainers.
+> Owns: Curated primary sources and empirical rationale behind the starter-harness structure. Update when: scaffold architecture changes based on new primary evidence or updated platform specs.
 
-## How To Read This
+## How to Read This
 
-- These sources do not all prescribe this exact folder structure.
-- Some files in this template are direct platform conventions.
-- Other files are informed conventions based on engineering practice and source synthesis.
-- Inference: when a source supports a pattern rather than a file name directly, that relationship is noted below.
+- Sources below ground specific design choices across `minimal`, `balanced`, and `full`; not every source prescribes this exact layout.
+- Where a source motivates a synthesis pattern rather than a literal filename, that relationship is marked **`Inference:`**.
 
-## Canonical Agent Files
+## Harness Engineering & Empirical Context Evidence
 
-- AGENTS.md convention
-  - `AGENTS.md` provides a model-neutral entry point for coding agents such as Codex and can route agents to the repository map, setup TODOs, and tool-specific instruction files.
-  - Source: https://agents.md/
+- **OpenAI — Harness engineering: leveraging Codex in an agent-first world** (Ryan Lopopolo, Feb 2026)
+  - Grounds repository-as-system-of-record, short `AGENTS.md` as a table-of-contents map (`<= 100` lines), progressive disclosure into `docs/`, mechanical verifiers with remediation errors, and real-environment proof.
+  - Source: <https://openai.com/index/harness-engineering/>
 
-- OpenAI Codex execution plans
-  - OpenAI's Codex planning guidance uses `AGENTS.md` to point agents toward execution-plan rules for complex work.
-  - Source: https://developers.openai.com/cookbook/articles/codex_exec_plans
+- **Ryan Lopopolo — Harness Engineering Anthology & Field Guide (`trunk`)** (Jul 2026) & ***Tell the Model How to Work, Not What to Do*** (Aug 2026)
+  - Grounds the `@AGENTS.md` Claude shim pattern, avoiding rigid pre-baked skill checklists, tool legibility (quiet success, never masking exit codes), false-proxy proof distinctions, and reviewer convergence norms.
+  - Sources: <https://github.com/lopopolo/harness-engineering/tree/trunk> · <https://hyperbo.la/w/tell-the-model-how-to-work/>
 
-- Anthropic Claude Code memory docs
-  - `CLAUDE.md` files provide persistent instructions for a project, and Claude reads them at the start of every session.
-  - Source: https://code.claude.com/docs/en/memory
+- **Birgitta Böckeler (martinfowler.com) — Harness engineering for coding agent users** (Apr 2026)
+  - Grounds pairing feedforward **Guides** (`AGENTS.md`, `docs/`) with deterministic computational **Sensors** (`scripts/check-harness.sh`, CI, type/lint/test gates).
+  - Source: <https://martinfowler.com/articles/harness-engineering.html>
 
-## Template Setup Unknowns
+- **ETH Zurich & LogicStar.ai — *Evaluating AGENTS.md* (`arXiv:2602.11988` v3, Sep 2026)**
+  - Empirical benchmark showing verbose or LLM-generated context files inflate inference cost (+20–23%) without improving task resolution, largely due to redundancy with existing docs.
+  - `Inference:` Directly grounds slashing cold-start hops, keeping `AGENTS.md` strictly minimal/non-inferable, capping core docs, and removing redundant meta-docs.
+  - Source: <https://arxiv.org/abs/2602.11988>
 
-- Harness engineering
-  - Codebase-specific commands, evaluation fixtures, observability standards, and deployment loops should be made explicit in the repository instead of guessed by agents.
-  - Inference: this informed `TODO.md` as the place to track setup items that cannot be known before a template is copied.
-  - Source: https://openai.com/index/harness-engineering/
+- **Kushal Chakrabarti — *Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding* (`arXiv:2608.11095` v2, Nov 2026)**
+  - Documents monotonic instruction-file bloat (+226% across 1,867 repos) and shows (Appendix B.5) that rationale comments left inline for the executor *increase* bloat unless stripped.
+  - `Inference:` Grounds keeping `AGENTS.md` strictly executable rules (no inline rationale prose) and keeping rationale in `REFERENCES.md`, ADRs, or code comments.
+  - Source: <https://arxiv.org/abs/2608.11095>
 
-## Repository Surface
+- **Anthropic — Effective context engineering for AI agents** (Sep 2025) & **Effective harnesses for long-running agents** (Nov 2025)
+  - Grounds finite attention budgets / anti-context-rot, just-in-time retrieval, durable cross-session state, and real end-to-end verification before claiming completion.
+  - Sources: <https://www.anthropic.com/research/effective-context-engineering-for-ai-agents> · <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>
 
-- GitHub README docs
-  - GitHub positions `README.md` as the place to explain why a project is useful, how to get started, where to get help, and who maintains it.
-  - Source: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
+- **Mitchell Hashimoto — My AI Adoption Journey** (Feb 2026)
+  - Grounds incremental harness evolution (Step 5): encode recurring agent failures into durable checks and concise repo rules rather than speculative upfront essays.
+  - Source: <https://mitchellh.com/writing/my-ai-adoption-journey>
 
-- GitHub contributor-guidelines docs
-  - `CONTRIBUTING.md` is a first-class way to communicate how changes should be proposed and merged.
-  - Source: https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors
+- **Thoughtworks Technology Radar Vol. 35 — *AI-driven documentation sprawl* & *Agent instruction bloat*** (Nov 2026)
+  - Caution blips warning against multi-file AI-generated spec mud and overgrown instruction files.
+  - `Inference:` Directly grounds collapsing 3-file `docs/specs/*` into 1 flat `docs/plans/TEMPLATE.md`, the 4-tier change-sizing rubric, and pruning tombstone docs.
+  - Sources: <https://www.thoughtworks.com/radar/techniques/ai-driven-documentation-sprawl> · <https://www.thoughtworks.com/radar/techniques/agent-instruction-bloat>
 
-- GitHub security-policy docs
-  - Root `SECURITY.md` is the public vulnerability-reporting policy and should contain supported versions and reporting instructions.
-  - Source: https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/adding-a-security-policy-to-your-repository
+## Canonical Agent Standards & Tool Docs
 
-- GitHub CODEOWNERS docs
-  - `CODEOWNERS` assigns responsible reviewers by path and can be enforced with branch protection.
-  - Source: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+- **AGENTS.md Specification (Linux Foundation / AAIF)**
+  - Open, model-neutral agent entry point supported natively across Codex, Claude Code, Copilot, Cursor/Grok Build, Windsurf/Devin Local, and OpenCode.
+  - Source: <https://agents.md/>
 
-- GitHub issue and pull request template docs
-  - PR and issue templates are platform-recognized workflow files for standardizing change and defect intake.
-  - Source: https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates
+- **Anthropic — Claude Code Memory (`CLAUDE.md`)**
+  - Documents native `AGENTS.md` fallback, `CLAUDE.md`/`CLAUDE.local.md` shadowing behavior, eager `@AGENTS.md` imports (max depth 4 hops), `<200`-line adherence target, and explicit deprecation of prose routing to `AGENTS.md`.
+  - Source: <https://code.claude.com/docs/en/memory>
 
-- GitHub template-repository docs
-  - GitHub supports template repositories for creating new repos with the same directory structure and files.
-  - Source: https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository
+- **OpenAI Codex `AGENTS.md` Configuration** & **OpenCode Instructions**
+  - Documents root-to-subdirectory discovery, `AGENTS.override.md` local overrides, `32 KiB` default cap in Codex, and multi-agent `AGENTS.md` precedence.
+  - Sources: <https://learn.chatgpt.com/docs/agent-configuration/agents-md> · <https://opencode.ai/docs/instructions/>
 
-## Planning Workflow
+- **Google Gemini CLI Context (`GEMINI.md` & `context.fileName`)**
+  - Documents nested `{"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}` configuration so Gemini CLI loads `AGENTS.md` alongside `GEMINI.md`.
+  - Source: <https://geminicli.com/docs/cli/gemini-md/>
 
-- GitHub spec-driven development post
-  - The `spec -> plan -> tasks` workflow informed the `docs/specs/` templates included in all variants.
-  - Source: https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/
+## Planning & Execution Workflows
 
-## Writing And Document Structure
+- **OpenAI Cookbook — Using `PLANS.md` for multi-hour problem solving** (Oct 2025)
+  - Grounds single self-contained living plans with progress, discoveries, decision log, and handoff state in `docs/plans/TEMPLATE.md`.
+  - Source: <https://developers.openai.com/cookbook/articles/codex_exec_plans>
 
-- Google technical writing docs
-  - Scope and non-scope statements help both readers and writers keep a document useful and focused.
-  - Inference: this supports the small purpose headers and tight document ownership model used throughout the scaffold.
-  - Source: https://developers.google.com/tech-writing/one/documents
+- **GitHub Blog — Spec-Driven Development with AI** (Sep 2025)
+  - `Inference:` Informs the Gate 1 (Spec/Plan approval) and Gate 2 (Ship & Compound) checkpoints inside our lightweight flat `docs/plans/TEMPLATE.md`.
+  - Source: <https://blog.github.com/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/>
 
-## Architecture And Decisions
+## GitHub Platform & Licensing Conventions
 
-- C4 model
-  - Context and container diagrams are usually sufficient for most software teams.
-  - Inference: this informed the architecture template’s guidance to start with system-context and container views.
-  - Source: https://c4model.com/diagrams
+- **GitHub Repository Surface Docs:** [READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [Contributing Guidelines](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors), [Security Policy (`SECURITY.md`)](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/add-security-policy), [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [Issue & PR Templates](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates), and [Template Repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository).
+- **SPDX `MIT-0` (`MIT No Attribution`):** OSI-approved, GitHub-recognized no-attribution template license preventing commercial attribution residue and accidental MIT relicensing.
+  - Source: <https://spdx.org/licenses/MIT-0.html>
 
-- Martin Fowler on ADRs
-  - ADRs should be short, capture one important decision, and be superseded instead of rewritten.
-  - Source: https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
+## Architecture, Security, Operations & Release Hygiene
 
-## Security Engineering
-
-- Microsoft Security Development Lifecycle
-  - Threat modeling should start by defining components and interactions and using data-flow diagrams to identify and prioritize threats.
-  - Inference: this informed the internal `docs/SECURITY.md` template and its trust-boundary and threat-model sections.
-  - Source: https://learn.microsoft.com/en-us/compliance/assurance/assurance-microsoft-security-development-lifecycle
-
-## Release Hygiene
-
-- Keep a Changelog
-  - Changelogs should record notable changes in a curated, release-oriented way rather than acting as a raw commit dump.
-  - Source: https://keepachangelog.com/en/1.1.0/
+- **[C4 Model](https://c4model.com/diagrams)** & **[matklad — `ARCHITECTURE.md`](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html)** — Grounds coarse codebase maps and System Context/Container views in `docs/ARCHITECTURE.md`.
+- **[Alexis King — *Parse, don't validate*](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/)** — Grounds ingress boundary parsing in `docs/ARCHITECTURE.md`.
+- **[Martin Fowler — Architecture Decision Records](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html)** — Grounds short, immutable, superseded ADRs in `docs/DECISIONS.md` and `docs/adr/`.
+- **[OWASP Threat Modeling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html)** — Grounds assets, trust boundaries, and threat controls in `docs/SECURITY.md`.
+- **[Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)** & **[Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)** — Grounds `CHANGELOG.md` and `docs/DEPLOYMENT.md`.
+- **[Google SRE Book](https://sre.google/sre-book/table-of-contents/)** & **[OpenTelemetry Signals](https://opentelemetry.io/docs/concepts/signals/)** — Grounds SLOs, operational ownership, live runbooks, and telemetry queries in `full`'s `docs/OPERATIONS.md`, `docs/OBSERVABILITY.md`, and `docs/runbooks/`.

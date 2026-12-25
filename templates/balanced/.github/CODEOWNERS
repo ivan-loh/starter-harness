@@ -1,0 +1,20 @@
+# Uncomment and replace @owner-handle and @maintainer-handle with real GitHub usernames
+# (personal or org repos) or @org/team (org repos only; team must be visible with write access).
+# GitHub uses LAST-MATCH-WINS precedence: keep '*' first and protected paths below.
+# Note: CODEOWNERS only requests review until "Require review from Code Owners" is enabled
+# in GitHub Rulesets or Branch Protection (public-only on GitHub Free; private requires Pro/Team/Enterprise).
+
+# Default fallback reviewer
+# * @owner-handle
+
+# High-authority governance, CI, harness sensor, agent instructions, and security policy (HITL gate)
+# /.github/ @maintainer-handle
+# /scripts/check-harness.sh @maintainer-handle
+# AGENTS.md @maintainer-handle
+# CLAUDE.md @maintainer-handle
+# /SECURITY.md @maintainer-handle
+# /docs/SECURITY.md @maintainer-handle
+
+# High blast-radius application paths (add once they exist)
+# /db/migrations/ @maintainer-handle
+# /src/auth/ @maintainer-handle

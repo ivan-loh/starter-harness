@@ -1,1 +1,18 @@
 .worktrees/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+
+# Local secrets & agent overrides
+.env
+.env.*
+!.env.example
+AGENTS.override.md
+AGENTS.local.md
+CLAUDE.local.md
+GEMINI.local.md
+.claude/worktrees/
+**/.claude/settings.local.json
