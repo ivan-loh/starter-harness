@@ -1,71 +1,51 @@
 ---
 name: sota-harness-refresh
 description: >-
-  Use when the user asks to refresh, audit, or upgrade the starter-harness
-  suite (hub + minimal, balanced, and full templates) against the latest
-  state-of-the-art harness engineering research, run a periodic SOTA sweep,
-  or execute the full multi-subagent research, distillation, QA, and 4-PR
-  maintenance workflow.
+  Audits, upgrades, validates, and syncs the starter-harness SSOT hub and its
+  minimal, balanced, and full template repositories across cross-linked PRs.
+  Use for quarterly SOTA harness refreshes, periodic research sweeps, or
+  targeted template updates requiring sibling sync and PR release. Don't use
+  for adopting or upgrading a downstream repo (see RETROFIT.md / UPGRADING.md),
+  single-file hub doc/script edits that do not touch templates/, or auditing
+  this skill itself.
 ---
 
 # Starter Harness SOTA Maintenance & Refresh
 
-Repeatable playbook for auditing and upgrading `starter-harness` (hub + SSOT) and its three template repositories (`starter-harness-minimal`, `starter-harness-balanced`, `starter-harness-full`) without adding context bloat or regressing Day-0 ergonomics.
+Maintainer runbook for auditing, upgrading, validating, and releasing `starter-harness` (hub + SSOT) and its sibling template repos (`starter-harness-minimal`, `starter-harness-balanced`, `starter-harness-full`). Always-on SSOT, tier-subset, and line-budget rules live in [AGENTS.md](../../../AGENTS.md).
 
 ## Modes
 
-- **Full SOTA Refresh (Quarterly / Semi-Annual):** Run Stages 1–5 end-to-end (parallel web research -> adversarial validation & 80/20 distillation -> SSOT implementation -> deep QA swarm + sign-off -> build, sync, and 4 cross-linked PRs).
-- **Targeted Maintenance / Patch:** Skip Stage 1 web research (unless checking specific vendor/SHA updates); run Stage 3 -> Stage 4 (targeted QA + `validate.py --require-tools`) -> Stage 5.
+- **Mode A — Full SOTA Refresh (Quarterly / Semi-Annual):** Stages 1 -> 5 (all research/distillation waves, full 10+4 QA panel, sync, and PRs for changed repos).
+- **Mode B — Targeted Maintenance / Patch:** Skip Stages 1–2 (unless verifying specific Action SHAs or vendor specs); run Stage 3 -> Stage 4 (only affected QA specialists + matching final verifier(s) + `validate.py --require-tools`) -> Stage 5 (commit/push/PR **only** repos with actual diffs).
 
-## Non-Negotiable Invariants
+## Prerequisites & Portability
 
-1. **SSOT discipline:** Edit only `templates/{minimal,balanced,full}/`, `scripts/`, and hub docs in `starter-harness` (see [AGENTS.md](../../../AGENTS.md)). Never hand-edit `dist/` or sibling repos directly.
-2. **Strict additive subset:** Preserve `minimal ⊂ balanced ⊂ full` with zero identical duplicate overrides; keep `minimal` pure docs + `.gitignore` (no `.github/`, `scripts/`, or `docs/INDEX.md`).
-3. **Anti-bloat & empirical bar:** Reject trends that add cold-start context tax, cosplay meta-docs, or inline rationale prose inside `AGENTS.md`. Every tier `AGENTS.md` stays `<= 100` lines of executable rules only; `CLAUDE.md` stays a 3-line `@AGENTS.md` shim.
-4. **Fresh live verification:** Never trust cached assumptions from prior refreshes — re-verify current GitHub Actions Node runtimes & release commit SHAs, agent CLI memory/instruction specs, and GitHub Free vs paid plan gates every cycle.
-5. **Day-0 safe CI:** Structural disasters hard-fail immediately; unfinished setup markers emit non-blocking warnings until `git rm BOOTSTRAP.md`.
+- **Host tools:** `git`, `gh` (authenticated with `repo` + `workflow` scopes), `python3`, `PyYAML`, `shellcheck`, `rsync`.
+- **Workspace layout:** `HUB_ROOT` (`starter-harness/`) beside `SIBLINGS_DIR` containing `starter-harness-{minimal,balanced,full}`. Auto-discovery triggers when `starter-harness/` is the workspace root (if opened from the parent folder, invoke this `SKILL.md` explicitly or register it in `skills.json`). Under strict sandboxes, ensure all 4 sibling folders are mounted (multi-folder workspace or `--add-dir`).
+- **Tool / sandbox split:** The **coordinator** (or an unsandboxed `self` subagent) runs host-network and stateful commands (`gh api`, `gh pr/issue list`, `git fetch/diff/push`, `build.py`, `validate.py`, `sync.sh`) and passes exact outputs to read-only research/review subagents (e.g., Antigravity `research`, Claude Code `Explore`/`general-purpose`). If subagents are unavailable or concurrency-limited, batch into 2–4 workers or run passes sequentially.
+- **Refresh invariants:** Every proposed addition must clear the empirical/anti-bloat bar, re-verify live platform specs & Action SHAs (never trust cached assumptions), and preserve Day-0 safe CI (hard-fail structural bugs; warn setup markers until `BOOTSTRAP.md` is removed).
 
-## Stage 1: Parallel SOTA Research & Current-State Audit
+## Stage 1: Parallel SOTA Research & Current-State Audit (Mode A)
 
-Read [research-tracks.md](./references/research-tracks.md) and launch parallel read-only `research` subagents covering:
+Run the coordinator pre-flight (`gh` issue/PR lists, `lopopolo` commits, Action SHAs) and launch Wave 1 Tracks 1–7 from [research-tracks.md](./references/research-tracks.md) against the last baseline in [REFERENCES.md](../../../REFERENCES.md).
 
-1. **Live 4-repo audit:** Current file trees, line counts, open issues/PRs, and pain points across `starter-harness` and `starter-harness-{minimal,balanced,full}`.
-2. **Harness & context engineering SOTA:** Updates since the dates in [REFERENCES.md](../../../REFERENCES.md) across OpenAI Harness Engineering, `lopopolo/harness-engineering`, Anthropic context/memory engineering, Martin Fowler, Thoughtworks Radar, and empirical `arXiv` benchmarks.
-3. **Agent platform & CLI specs:** Current instruction-loading behavior for `AGENTS.md`, Claude Code (`CLAUDE.md`/`@` imports), Codex (`AGENTS.override.md`), Gemini CLI (`context.fileName`), OpenCode, Cursor, Windsurf, and Copilot.
-4. **GitHub platform, Actions & security hygiene:** Current Actions Node runtime EOL/LTS, latest commit SHAs for `actions/checkout` and `actions/setup-python`, `CODEOWNERS`/Rulesets/PVR/Secret Scanning plan gates, and app-sec baselines.
-5. **SRE, backend & template UX:** Runbooks, N-1 migrations, immutable artifact promotion, observability queries, `MIT-0`, and brownfield retrofit / tier upgrade friction.
+## Stage 2: Gap Mapping, Adversarial Fact-Check & 80/20 Distillation (Mode A)
 
-## Stage 2: Adversarial Validation & 80/20 Distillation
+Execute Waves 2–4 in [research-tracks.md](./references/research-tracks.md): map gaps per tier, fact-check citations/SHAs & red-team hype, and merge per-domain distillations into a single **SOTA Refresh Blueprint** kept in conversation or scratch **outside** the git repo. Unless the user asked for a one-shot run, pause for approval before editing.
 
-Follow Waves 2–4 in [research-tracks.md](./references/research-tracks.md):
+## Stage 3: Branch, Implement SSOT & Preview Sync
 
-1. Launch parallel **fact-checkers, conflict adjudicators, and an anti-hype red-team critic** to verify every URL, release SHA, version number, and empirical claim — and cut low-signal hype.
-2. Launch parallel **distillers** to produce a single prioritized **SOTA Refresh Blueprint** with:
-   - **P0 Footguns** (broken defaults, security/CI bugs, EOL runtimes)
-   - **P1 High-Leverage Upgrades** (measurable improvement across future projects)
-   - **Explicitly Rejected** (trends deliberately excluded and why)
-3. **Approval checkpoint:** Unless the user asked for a one-shot run, present the Blueprint and confirm scope before editing files.
+Follow **Sections 1–2** of [release-and-sync.md](./references/release-and-sync.md): run atomic 4-repo preflight (clean trees, open-PR check, non-colliding branch), implement approved edits in `templates/`, `scripts/`, and hub docs, run dual-mode validation (`local` + `GITHUB_ACTIONS=true`), and preview-sync siblings with `--allow-dirty-templates`.
 
-## Stage 3: Implement SSOT Layers & Hub Pipeline
+## Stage 4: Two-Pass Pre-PR QA Panel & Sign-Off
 
-1. Cut a fresh branch (e.g., `feat/sota-harness-refresh-<YYYY-MM>`) from up-to-date `main` in all 4 repos.
-2. Apply approved updates cleanly in `templates/minimal/`, `templates/balanced/`, `templates/full/`, hub docs (`README.md`, `REFERENCES.md`, `RETROFIT.md`, `UPGRADING.md`, `AGENTS.md`), `scripts/`, and `.github/workflows/ci.yml`.
-3. Run the initial build, dual-mode validation (`local` + `GITHUB_ACTIONS=true`), and sibling sync (`sh scripts/sync.sh --force`) so QA reviewers can inspect the exact built sibling repos.
+Follow [qa-review-panel.md](./references/qa-review-panel.md) using parallel read-only subagents (not `/swarm`):
 
-## Stage 4: Deep Pre-PR QA Swarm & Post-Fix Sign-Off
+1. Run Pass 1 specialists (all 10 in Mode A; affected subset in Mode B) against coordinator-supplied diffs, `git status --short`, and validation output.
+2. Fix every concrete blocker in `templates/`, `scripts/`, and hub docs, adding permanent regression tests to [validate.py](../../../scripts/validate.py) for any new script/CI/sensor bug class.
+3. Rebuild, re-validate (local + `GITHUB_ACTIONS=true`), re-sync siblings, and run Pass 2 Final Sign-Off Verifiers until every required verifier reports `PASS — zero blockers`.
 
-Read [qa-review-swarm.md](./references/qa-review-swarm.md):
+## Stage 5: Hub-First Commit, Parity Proof & Cross-Linked PRs
 
-1. Launch the **10-specialist Pre-PR QA Swarm** in parallel (Day-0 journey simulator, cross-agent compatibility, Lopopolo/OpenAI rubric grader, scripts/CI/POSIX auditor, GitHub & security auditor, prose/context-economy editor, Full-tier SRE auditor, future-projects archetype auditor, template PR reviewer, hub/SSOT reviewer).
-2. Fix every concrete blocker and edge-case bug in `templates/` and hub scripts/docs. Add a permanent regression test in [validate.py](../../../scripts/validate.py) for every newly discovered script/CI/sensor bug class.
-3. Rebuild, re-validate (local + `GITHUB_ACTIONS=true`), and re-sync siblings.
-4. Run the **4-subagent Final Sign-Off Gate** (`Minimal & Balanced`, `Full & SRE`, `Hub Docs`, `Scripts & CI`). Repeat fixes until all four report `PASS — zero blockers`.
-
-## Stage 5: Commit, Sync Verification & 4 Cross-Linked PRs
-
-Follow [release-and-sync.md](./references/release-and-sync.md):
-
-1. Commit `starter-harness` **first** to obtain the exact 40-char `HUB_SHA`.
-2. Commit `starter-harness-{minimal,balanced,full}` with trailer `Synced-From: ivan-loh/starter-harness@<HUB_SHA>`.
-3. Verify `sh scripts/sync.sh --dry-run` (without `--force`) passes with zero drift.
-4. Push all 4 branches, open 1 PR per repo (cross-linking the hub PR and all 3 sibling PRs), and verify `gh pr checks` is green on `starter-harness`, `starter-harness-balanced`, and `starter-harness-full`.
+Follow **Sections 3–4** of [release-and-sync.md](./references/release-and-sync.md): commit `starter-harness` first to capture `HUB_SHA`, commit **only** siblings with actual diffs (placing `Synced-From: ivan-loh/starter-harness@<HUB_SHA>` as the final commit paragraph), verify post-commit parity with `validate.py --require-tools --check-siblings` and `sync.sh --dry-run`, push changed branches, open cross-linked PRs, and confirm live `gh pr checks --watch` passes.

@@ -91,10 +91,65 @@ def check_yaml_files(base: Path, label: str, errors: list[str], require_tools: b
             rel_parts = yml.relative_to(base).parts
             if ".git" in rel_parts or any(s in rel_parts for s in skip_subtrees):
                 continue
+            raw_yml = yml.read_text(encoding="utf-8")
             try:
-                yaml.safe_load(yml.read_text(encoding="utf-8"))
+                doc = yaml.safe_load(raw_yml)
             except Exception as exc:  # noqa: BLE001
                 errors.append(f"[{label}] Invalid YAML in {yml.relative_to(base)}: {exc}")
+                continue
+            # Security & concurrency invariants for GitHub Actions workflows
+            if len(rel_parts) >= 3 and rel_parts[0] == ".github" and rel_parts[1] == "workflows" and isinstance(doc, dict):
+                rel_s = yml.relative_to(base).as_posix()
+                conc = doc.get("concurrency")
+                if isinstance(conc, dict) and "github.head_ref" in str(conc.get("group", "")):
+                    errors.append(f"[{label}] {rel_s} concurrency.group must not use github.head_ref (use github.ref)")
+                jobs = doc.get("jobs")
+                if isinstance(jobs, dict):
+                    for job_name, job in jobs.items():
+                        if not isinstance(job, dict):
+                            continue
+                        if not job.get("timeout-minutes"):
+                            errors.append(f"[{label}] {rel_s} job '{job_name}' must set timeout-minutes")
+                        for step in job.get("steps", []) or []:
+                            if not isinstance(step, dict):
+                                continue
+                            uses = step.get("uses")
+                            if isinstance(uses, str) and not uses.startswith("./"):
+                                if not re.match(r"^[^@\s]+@[0-9a-f]{40}$", uses):
+                                    errors.append(f"[{label}] {rel_s} action must be pinned to a 40-char commit SHA: '{uses}'")
+                                if uses.startswith("actions/checkout@"):
+                                    with_cfg = step.get("with") or {}
+                                    if with_cfg.get("persist-credentials") is not False:
+                                        errors.append(f"[{label}] {rel_s} actions/checkout must set persist-credentials: false")
+
+    skills_dir = base / ".agents" / "skills"
+    if skills_dir.is_dir() and "templates" not in skip_subtrees or (skills_dir.is_dir() and label == "hub"):
+        for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+            raw = skill_md.read_text(encoding="utf-8").replace("\r\n", "\n")
+            rel_s = skill_md.relative_to(base).as_posix()
+            if not raw.startswith("---\n"):
+                errors.append(f"[{label}] Missing YAML frontmatter in {rel_s}")
+                continue
+            parts = raw.split("---\n", 2)
+            if len(parts) != 3:
+                errors.append(f"[{label}] Unclosed YAML frontmatter in {rel_s}")
+                continue
+            try:
+                fm = yaml.safe_load(parts[1])
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"[{label}] Invalid frontmatter in {rel_s}: {exc}")
+                continue
+            if not isinstance(fm, dict):
+                errors.append(f"[{label}] Frontmatter in {rel_s} must be a mapping")
+                continue
+            name = fm.get("name", "")
+            desc = fm.get("description", "")
+            if not isinstance(name, str) or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$", name) or len(name) > 64:
+                errors.append(f"[{label}] Invalid skill 'name' in {rel_s}: {name!r}")
+            elif name != skill_md.parent.name:
+                errors.append(f"[{label}] Skill name '{name}' in {rel_s} must match directory '{skill_md.parent.name}'")
+            if not isinstance(desc, str) or not desc.strip() or len(desc) > 1024:
+                errors.append(f"[{label}] Skill 'description' in {rel_s} must be non-empty and <= 1024 chars")
 
     issue_dir = base / ".github" / "ISSUE_TEMPLATE"
     if issue_dir.is_dir():
@@ -415,7 +470,23 @@ def validate(check_siblings: Path | None, require_tools: bool) -> int:
         except ValueError:
             pass
 
-    # Check hub shell scripts, markdown links, and hub CI YAML
+    # Check hub scripts (+x, git 100755 mode, shellcheck), untracked dist/__pycache__, links, and YAML
+    for exec_rel in ("scripts/build.py", "scripts/validate.py", "scripts/sync.sh", "templates/balanced/scripts/check-harness.sh"):
+        exec_p = ROOT / exec_rel
+        if not exec_p.is_file():
+            errors.append(f"[hub] Missing expected executable script: {exec_rel}")
+        elif not os.access(exec_p, os.X_OK):
+            errors.append(f"[hub] Script is not executable (+x): {exec_rel}")
+        elif (ROOT / ".git").exists():
+            ls_m = run_cmd(["git", "ls-files", "-s", "--", exec_rel], cwd=ROOT)
+            if ls_m.returncode == 0 and ls_m.stdout.strip() and not ls_m.stdout.startswith("100755 "):
+                errors.append(f"[hub] Tracked script lacks git mode 100755: {exec_rel} ({ls_m.stdout.strip()})")
+
+    if (ROOT / ".git").exists():
+        junk_tracked = run_cmd(["git", "ls-files", "--", "dist/", "scripts/__pycache__/"], cwd=ROOT)
+        if junk_tracked.returncode == 0 and junk_tracked.stdout.strip():
+            errors.append(f"[hub] Generated artifacts must not be tracked in git: {junk_tracked.stdout.strip()}")
+
     sync_sh = ROOT / "scripts" / "sync.sh"
     if sync_sh.is_file():
         check_shell_script("scripts/sync.sh", ROOT, "hub", errors, require_tools)
