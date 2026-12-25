@@ -1,113 +1,86 @@
-# Starter Harness for Vibe Coded Projects
+# Starter Harness for AI-Assisted Projects
 
-Help small product teams move fast with AI while keeping the repo clear enough for engineers to review, fix, and deploy.
+Lean, stack-agnostic starter harnesses for small product teams building fast with AI — keeping repositories clear, verifiable, and safe for engineers to review, harden, and ship.
 
-This repository helps you choose the right starter harness for your project.
+Each tier lives in its own GitHub template repository so you can start directly without pruning unused folders.
 
-Each starter harness lives in its own repository, so you can start from the right template directly.
+## Choose a Tier
 
-The goal is simple: when engineers need to take a project further, the repo is easier to understand and safer to ship.
+If you are unsure, start with **`balanced`**.
 
-## Who This Is For
+| Tier | Files (Day-0 / Steady-State) | What's Included (Additive) | Choose When... | Start |
+| :--- | :---: | :--- | :--- | :--- |
+| **[`minimal`](https://github.com/ivan-loh/starter-harness-minimal)** | 11 / 10 | `AGENTS.md`, 3-line `CLAUDE.md` shim, `BOOTSTRAP.md`, `.gitignore`, `MIT-0` `LICENSE`, `README.md`, `docs/{PRD,ARCHITECTURE,DEVELOPMENT,TESTING}.md`, `docs/plans/TEMPLATE.md` | Prototype, script, internal tool, or small library needing core context and commands with zero CI scripts. | [Use template](https://github.com/ivan-loh/starter-harness-minimal/generate) |
+| **[`balanced`](https://github.com/ivan-loh/starter-harness-balanced)** *(default)* | 28 / 27 | Everything in `minimal` + `.gitattributes`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/` (`CODEOWNERS`, PR & issue templates, `harness.yml` CI), `scripts/check-harness.sh`, `docs/{INDEX,SECURITY,DECISIONS,RISKS,ROADMAP}.md`, `docs/adr/` | Most small product teams building a real app that engineers will review, harden, and maintain. | [Use template](https://github.com/ivan-loh/starter-harness-balanced/generate) |
+| **[`full`](https://github.com/ivan-loh/starter-harness-full)** | 35 / 34 | Everything in `balanced` + `docs/{API,DATA_MODEL,OPERATIONS,OBSERVABILITY,DEPLOYMENT}.md`, live `docs/runbooks/{incident,rollback}.md` | You ship a service others operate: API consumers, a database with migrations, or production on-call. | [Use template](https://github.com/ivan-loh/starter-harness-full/generate) |
 
-- Small product teams building new software
-- Teams using AI tools to move faster in early project work
-- Projects that will later need engineers to review, clean up, harden, and deploy
-- Teams that want better docs and clearer handoff from day one
+## Quick Start
 
-## Why This Exists
+Use a **Use template** link above, or create via GitHub CLI:
 
-Many small teams can build fast with AI.
+```sh
+gh repo create my-project --template ivan-loh/starter-harness-balanced --private --clone
+cd my-project
+```
 
-The hard part comes later.
+*Using a framework scaffolder (`create-next-app`, `create-vite`, etc.) that expects an empty directory?* Scaffold into a temporary directory and move files into the repo, or scaffold first and add the harness via [RETROFIT.md](RETROFIT.md).
 
-When engineers need to fix bugs, review changes, improve the code, and deploy safely, they often inherit a repo with missing context and weak structure.
+1. Follow `BOOTSTRAP.md` (or paste the Day-0 Agent Prompt below into your coding agent).
+2. Delete the template banner in `README.md`, replace the 5–6 placeholder tokens, and replace `LICENSE` with your real license (or `git rm LICENSE` for proprietary code).
+3. Wire real commands into `AGENTS.md` (`## Commands`) once your stack exists, then run `git rm BOOTSTRAP.md`.
 
-This starter harness helps teams set up the basic docs and working rules early, so the project is easier to understand and easier to ship later.
+On `balanced` and `full`, `.github/workflows/harness.yml` runs `sh scripts/check-harness.sh` without ambushing PR #1: structural disasters (missing `.gitignore` `.env` rule, tracked `.env`/SSH keys, `AGENTS.md > 150` lines, unindexed or dead `docs/INDEX.md` entries) hard-fail immediately, while unfinished setup markers emit non-blocking warnings until you run `git rm BOOTSTRAP.md`.
 
-## Choose a Scaffold
+## Day-0 Agent Bootstrap Prompt
 
-If you are not sure, start with `balanced`.
+Paste this into Claude Code, Codex, OpenCode, Cursor/Grok Build, Windsurf/Devin Local, or Copilot immediately after generating your repo:
 
-- `minimal`
-  Best for small repos that need the core docs and a simple working structure.
-- `balanced`
-  Best for most small product teams. It adds security, roadmap, risks, decisions, contribution workflow, ownership, and GitHub templates on top of the core set.
-- `full`
-  Best for projects that also need deeper docs for design, API, data, operations, observability, deployment, release work, and runbooks.
+> Inspect this repository first (manifests, git branch, existing code), then read `BOOTSTRAP.md` and run Phase 1 only. Ask me all missing Phase 1 inputs in one concise batch (project name/description, owner, language or "TBD", default branch, license choice replacing `MIT-0`, security contact if `SECURITY.md` exists, and a 1-paragraph Problem + MVP Scope + Non-Goals for `docs/PRD.md`). Apply confirmed facts only (deleting `SECURITY.md`'s top stub comment if present and never inventing commands, tests, SLAs, or architecture), then run `sh scripts/check-harness.sh` (if present — expect exit 0 with only the `BOOTSTRAP.md still present` warning) and report exact results.
 
-## Scaffold Repos
+*Optional — Gemini CLI users:* To load `AGENTS.md` natively (alongside `GEMINI.md`), set `{"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}` in `~/.gemini/settings.json` or `.gemini/settings.json`.
 
-- [`starter-harness-minimal` - view the minimal template](https://github.com/ivan-loh/starter-harness-minimal)
-- [`starter-harness-minimal/generate` - start from the minimal template](https://github.com/ivan-loh/starter-harness-minimal/generate)
-- [`starter-harness-balanced` - view the balanced template](https://github.com/ivan-loh/starter-harness-balanced)
-- [`starter-harness-balanced/generate` - start from the balanced template](https://github.com/ivan-loh/starter-harness-balanced/generate)
-- [`starter-harness-full` - view the full template](https://github.com/ivan-loh/starter-harness-full)
-- [`starter-harness-full/generate` - start from the full template](https://github.com/ivan-loh/starter-harness-full/generate)
+## How the Harness Works
 
-## How to Start
+- **`AGENTS.md`** is the single canonical, model-neutral agent control plane (`<= 100` lines): daily commands, working rules, 4-tier change-sizing rubric, compact pre-edit table, and Definition of Done.
+- **`CLAUDE.md`** is a 3-line `@AGENTS.md` eager import shim (so Claude Code loads `AGENTS.md` reliably even if `CLAUDE.local.md` or `/init` is used).
+- **`BOOTSTRAP.md`** is a self-deleting Day-0 checklist (`git rm BOOTSTRAP.md` when done — zero permanent context tax).
+- **`docs/INDEX.md`** (`balanced`/`full`) is an on-demand one-entry-per-file catalog, never mandatory on cold start.
+- **`docs/plans/TEMPLATE.md`** is a single flat living plan for Medium/Large changes only (skip for Trivial/Small edits).
+- **`.gitattributes`** (`balanced`/`full`) enforces LF line endings on `*.sh` so `scripts/check-harness.sh` runs cleanly across Windows, macOS, and Linux.
+- **Self-deleting `Template stub:` markers:** Unfilled docs carry `> Template stub: ...` — delete the line once real facts are written (or delete permanently inapplicable optional docs with owner confirmation).
 
-1. Pick the scaffold that fits your project.
-2. Open the scaffold repo for that option.
-3. Use the direct `/generate` link if you want to create a new GitHub repository from the template.
-4. Replace the placeholder text.
-5. Work through `TODO.md` for setup items that cannot be known before the template is copied.
-6. Fill in the core docs first.
-7. Keep the docs updated as the project changes.
+## Periodic Maintenance & Engineer Handoff Prompts
 
-## How the Scaffolds Work
+Keep these out of generated repos and paste on demand (monthly or before Day-60 engineering handoff):
 
-Each starter harness lives in its own repository and gives you a starting set of docs for a new software project.
+**Doc-Gardening Sweep:**
+> Audit `AGENTS.md`, `docs/INDEX.md` (if present), `docs/plans/`, `docs/adr/` vs `docs/DECISIONS.md` (if present), and every `docs/*.md` file against live code and manifests. Run safe, non-blocking verification commands from `AGENTS.md` and `docs/DEVELOPMENT.md` (never long-running dev servers), flag broken commands, undocumented env vars, stale `Template stub:` lines, stale shipped plans, obsolete `AGENTS.md` rules, or architecture drift, fix factual drift in the owning docs only (never invent product intent or SLAs), and run `sh scripts/check-harness.sh` (if present).
 
-In every scaffold:
+**Day-60 Engineer Handoff Audit:**
+> Inspect this repository as an incoming Staff Engineer preparing for production hardening. Report: (1) cold-start command verification from `AGENTS.md` + `docs/DEVELOPMENT.md`; (2) real test/CI coverage vs `docs/TESTING.md` gaps; (3) auth, secret, dependency, and migration risks vs `docs/SECURITY.md` / `docs/RISKS.md` (if present); (4) hidden human knowledge missing from `docs/`. Update factual gaps and log unresolved hardening work in `docs/RISKS.md` (if present; otherwise `docs/PRD.md` Open Questions).
 
-- `README.md` is the main file for humans
-- `AGENTS.md` is the model-neutral entry point for coding agents
-- `CLAUDE.md` is the Claude Code-specific instruction file
-- `TODO.md` tracks setup items that must be resolved after copying the template
-- `docs/INDEX.md` is the file map for the docs
+## Retrofit & Upgrading
 
-The scaffolds intentionally do not invent project-specific commands, CI checks, evaluation fixtures, observability standards, or deployment procedures. Those depend on the copied codebase. `TODO.md` exists so users and agents can replace those unknowns with real project facts instead of treating placeholders as guidance.
-
-## Human Workflow After Setup
-
-1. Open the scaffold `README.md`.
-2. Work through `TODO.md`.
-3. Fill in the project name, setup, and commands.
-4. Read `docs/INDEX.md` to see what each doc is for.
-5. Update the core docs first.
-6. Keep the docs aligned with the real repository structure.
-
-## LLM Workflow After Setup
-
-For another LLM working in the copied repository:
-
-1. Read `AGENTS.md` first.
-2. Read `README.md` second for the project overview.
-3. Read `docs/INDEX.md` third.
-4. Read `TODO.md` before substantial work.
-5. Read `CLAUDE.md` after that if the agent is Claude Code.
-6. Use `docs/INDEX.md` as the file map.
-7. Read the task-specific docs after that.
-8. Do not create a second file index somewhere else.
-9. Update `docs/INDEX.md` and the affected docs when structure or behavior changes.
+- **Existing repository?** See **[RETROFIT.md](RETROFIT.md)** for non-destructive installation and a brownfield agent prompt.
+- **Upgrading tiers (`minimal -> balanced -> full`) or `v0.1.0 -> v0.2.0`?** See **[UPGRADING.md](UPGRADING.md)** for the canonical-owner relocation map and modular Add-on Packs.
 
 ## Placeholder Tokens
 
-The scaffold files keep a small set of placeholders:
+Templates use at most **6** placeholder tokens (`5` in `minimal`, `6` in `balanced`/`full`):
 
 - `{{PROJECT_NAME}}`
-- `{{PROJECT_SLUG}}`
 - `{{PROJECT_DESCRIPTION}}`
 - `{{OWNER_NAME}}`
 - `{{PRIMARY_LANGUAGE}}`
 - `{{DEFAULT_BRANCH}}`
-- `{{CURRENT_DATE}}`
+- `{{SECURITY_CONTACT}}` *(`balanced` and `full` only, in `SECURITY.md`)*
 
-These placeholders are expected in the scaffold files and should be replaced after starting from a scaffold repository.
+## Licensing
 
-The scaffolds also include non-token setup markers such as `TODO`, `@org/team`, and replacement security contacts where the correct value depends on the copied project. Track and resolve those items through `TODO.md`.
+- This hub repository (`starter-harness`) is licensed under the **[MIT License](LICENSE)**.
+- The three template repositories (`minimal`, `balanced`, `full`) are licensed under **[MIT-0 (MIT No Attribution)](https://spdx.org/licenses/MIT-0.html)** so teams can freely adopt them into proprietary or open-source projects and replace `LICENSE` with their own terms without carrying upstream copyright notices.
 
-## References
+## Maintainers & References
 
-The research references and rationale for this structure live in [REFERENCES.md](REFERENCES.md).
+- `templates/{minimal,balanced,full}/` in this repository is the single source of truth for all three template repositories (see [AGENTS.md](AGENTS.md)). Run `python3 scripts/build.py` and `python3 scripts/validate.py --require-tools` before syncing via `sh scripts/sync.sh`.
+- Curated primary sources and empirical rationale live in **[REFERENCES.md](REFERENCES.md)**.

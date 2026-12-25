@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+# GitHub automatically surfaces SECURITY.md and Private Vulnerability Reporting in the
+# New Issue chooser — do not add a duplicate hardcoded security policy contact link here.
+# Optional: uncomment contact_links for Discussions or external support channels.
+# contact_links:
+#   - name: Discussions
+#     url: https://github.com/<owner>/<repo>/discussions
+#     about: Ask questions or discuss ideas before opening an issue.
